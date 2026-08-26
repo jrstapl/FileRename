@@ -67,6 +67,8 @@ int main(int argc, char *argv[]) {
 
   std::deque<std::filesystem::path> dirs_to_search{search_directory};
 
+  // TODO: is recursive_directory_iterator better?
+
   while (!dirs_to_search.empty()) {
     const auto current_search_dir = dirs_to_search.front();
     for (const auto &entry :
@@ -82,10 +84,12 @@ int main(int argc, char *argv[]) {
         std::filesystem::path new_file = entry.path().filename().parent_path();
         new_file += entry_name;
         if (dry_run) {
-          std::cerr << "Found: " << entry.path().filename() << std::endl;
-          std::cerr << "Replacing: " << new_file << std::endl;
+          std::cerr << "Found: " << entry.path() << std::endl;
+          std::cerr << "Replacing: " << entry.path().parent_path() / new_file
+                    << std::endl;
         } else {
-          std::filesystem::rename(entry.path().filename(), new_file);
+          std::filesystem::rename(entry.path(),
+                                  entry.path().parent_path() / new_file);
         }
       }
     }
