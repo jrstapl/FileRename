@@ -23,12 +23,16 @@ int main(int argc, char *argv[]) {
     std::cout
         << "Usage:\n"
         << "fr -d <directory to search> -p <pattern to search for> -t <pattern "
-           "replace> (Optional Flags: -r (recursive), -v (verbose), --dry-run "
+           "replace>\nOptional Flags:\n-r (recursive)\n-v (verbose)\n--dry-run "
            "(dry "
-           "run))"
+           "run)\n--remove (remove pattern)"
         << std::endl;
     return EXIT_FAILURE;
   }
+  bool recursive = argument_present(argv, argv + argc, "-r");
+  bool verbose = argument_present(argv, argv + argc, "-v");
+  bool dry_run = argument_present(argv, argv + argc, "--dry-run");
+  bool should_remove_pattern = argument_present(argv, argv + argc, "--remove");
 
   char *input_directory = get_argument(argv, argv + argc, "-d");
   if (input_directory == 0) {
@@ -42,20 +46,30 @@ int main(int argc, char *argv[]) {
   }
   std::string search_string = std::string(search_pattern);
   char *replace_pattern = get_argument(argv, argv + argc, "-t");
-  if (replace_pattern == 0) {
-    std::cerr << "Please provide replace pattern [-t]" << std::endl;
+
+  if (replace_pattern == 0 && !should_remove_pattern) {
+    std::cerr << "Please provide replace pattern [-t] or specify pattern is to "
+                 "be removed [--remove]"
+              << std::endl;
     return EXIT_FAILURE;
   }
-  std::string replace_string = std::string(replace_pattern);
+  std::string replace_string;
+  if (should_remove_pattern) {
+    replace_string = std::string("");
+  } else {
 
-  bool recursive = argument_present(argv, argv + argc, "-r");
-  bool verbose = argument_present(argv, argv + argc, "-v");
-  bool dry_run = argument_present(argv, argv + argc, "--dry-run");
+    replace_string = std::string(replace_pattern);
+  }
 
   if (verbose) {
     std::cerr << "Searching: " << input_directory << "\n";
     std::cerr << "\tFor `" << search_pattern << "`" << "\n";
-    std::cerr << "\tReplacing With `" << replace_string << "`" << std::endl;
+    if (should_remove_pattern) {
+      std::cerr << "\t And removing." << std::endl;
+
+    } else {
+      std::cerr << "\tReplacing With `" << replace_string << "`" << std::endl;
+    }
   }
 
   const std::filesystem::path search_directory = input_directory;
